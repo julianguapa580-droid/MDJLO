@@ -1,0 +1,48 @@
+{
+  "id": "/app.html",
+  "name": "AsisteMuni · Asistencia de practicantes",
+  "short_name": "AsisteMuni",
+  "description": "Registro de asistencia, horas, justificaciones y constancias para el programa de prácticas de la municipalidad.",
+  "lang": "es-PE",
+  "dir": "ltr",
+  "start_url": "/app.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5ef",
+  "theme_color": "#092e27",
+  "categories": ["productivity", "business", "education"],
+  "icons": [
+    {
+      "src": "/icons/muni-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mi jornada",
+      "short_name": "Jornada",
+      "description": "Marcar ingreso o salida",
+      "url": "/app.html#/panel",
+      "icons": [{ "src": "/icons/muni-icon.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Mi asistencia",
+      "short_name": "Asistencia",
+      "description": "Consultar marcaciones y horas",
+      "url": "/app.html#/asistencia",
+      "icons": [{ "src": "/icons/muni-icon.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Justificaciones",
+      "short_name": "Justificar",
+      "description": "Enviar una justificación",
+      "url": "/app.html#/justificaciones",
+      "icons": [{ "src": "/icons/muni-icon.png", "sizes": "512x512" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

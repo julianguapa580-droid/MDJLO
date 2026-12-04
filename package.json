@@ -1,0 +1,19 @@
+{
+  "name": "asiste-muni",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio y aplicacion de asistencia de practicantes para municipalidades",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.3.3",
+    "pg": "^8.23.1"
+  }
+}

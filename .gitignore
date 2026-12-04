@@ -1,0 +1,16 @@
+node_modules/
+data/
+tests/.tmp/
+.env
+*.log
+.DS_Store
+
+# Artefactos de compilación y firma Android (no publicar secretos)
+android/.gradle/
+android/build/
+android/app/build/
+android/keystore/
+
+# Carpetas ajenas al despliegue
+MDJLO/
+desktop-tutorial/

@@ -1,0 +1,5 @@
+# AsisteMuni · asistencia de practicantes
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /app.html

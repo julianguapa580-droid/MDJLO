@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AsisteMuni">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c4a3d"/>
+      <stop offset="1" stop-color="#061f1b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.12" r="0.55">
+      <stop offset="0" stop-color="#d9a521" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#d9a521" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <circle cx="256" cy="146" r="46" fill="#d9a521"/>
+  <path d="M256 184 392 266H120Z" fill="#f7f5ef"/>
+  <rect x="152" y="286" width="40" height="108" rx="7" fill="#f7f5ef"/>
+  <rect x="236" y="286" width="40" height="108" rx="7" fill="#f7f5ef"/>
+  <rect x="320" y="286" width="40" height="108" rx="7" fill="#f7f5ef"/>
+  <rect x="128" y="412" width="256" height="28" rx="14" fill="#f7f5ef"/>
+  <circle cx="256" cy="146" r="46" fill="none" stroke="#f7f5ef" stroke-opacity="0.14" stroke-width="10"/>
+</svg>
