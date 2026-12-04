@@ -43,7 +43,7 @@ La demostración usa la **Municipalidad Distrital de Santa Rosa**. El administra
 
 La aplicación es una **PWA**: se puede instalar desde Chrome en Android, Safari en iPhone o Chrome/Edge en escritorio. El service worker guarda la interfaz para abrirla sin conexión; las consultas, marcaciones y cambios requieren conexión con el servidor.
 
-La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado es `https://mdjlo.onrender.com`.
+La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado es `https://mdjlo-8uev.onrender.com`.
 
 ## Tecnología
 
@@ -70,7 +70,7 @@ Abre <http://localhost:3000/> para el sitio público o <http://localhost:3000/ap
 npm run dev
 ```
 
-En desarrollo local, la base se crea en `data/asiste.db`. En producción, define `DATABASE_URL` con la cadena de conexión PostgreSQL del proyecto Supabase; el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `https://mdjlo.onrender.com`, así que comparte el mismo backend y la misma base de datos que la web.
+En desarrollo local, la base se crea en `data/asiste.db`. En producción, define `DATABASE_URL` con la cadena de conexión PostgreSQL del proyecto Supabase; el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `https://mdjlo-8uev.onrender.com`, así que comparte el mismo backend y la misma base de datos que la web.
 
 ### Datos de demostración
 
