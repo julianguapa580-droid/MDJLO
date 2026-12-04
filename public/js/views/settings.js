@@ -223,6 +223,27 @@ export async function renderConfiguracion(root, ctx) {
       </div>
       <form id="brand-error-form"></form>
     </section>
+    ${
+      isNativeAndroidApp()
+        ? `<section class="card settings-card" style="margin-top:16px">
+      <div class="settings-section-head">
+        <h2>Servidor de la aplicación</h2>
+        <p>Dirección del sistema municipal que abre esta app. Cámbiala si el servidor se traslada a otra dirección.</p>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span>Dirección actual</span><span id="current-server">${escapeHtml(
+          window.Android?.getServerUrl?.() || 'No disponible',
+        )}</span></div>
+      </div>
+      <div class="flex gap-8" style="flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-secondary" type="button" id="change-server">${icon(
+          'settings',
+        )} Cambiar servidor</button>
+      </div>
+      <small class="hint">Al guardar, la app se recargará con la nueva dirección.</small>
+    </section>`
+        : ''
+    }
     <section class="card settings-card" style="margin-top:16px">
       <div class="settings-section-head">
         <h2>Mantenimiento</h2>
@@ -333,6 +354,14 @@ export async function renderConfiguracion(root, ctx) {
           setButtonLoading(button, false);
         }
       });
+    });
+
+    content.querySelector('#change-server')?.addEventListener('click', () => {
+      if (typeof window.Android?.openSettings === 'function') {
+        window.Android.openSettings();
+      } else {
+        toast('Esta opción solo está disponible en la aplicación Android.', 'warn');
+      }
     });
 
     content.querySelector('#cache-clear')?.addEventListener('click', async (event) => {

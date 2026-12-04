@@ -43,7 +43,7 @@ La demostración usa la **Municipalidad Distrital de Santa Rosa**. El administra
 
 La aplicación es una **PWA**: se puede instalar desde Chrome en Android, Safari en iPhone o Chrome/Edge en escritorio. El service worker guarda la interfaz para abrirla sin conexión; las consultas, marcaciones y cambios requieren conexión con el servidor.
 
-La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado es `https://mdjlo-8uev.onrender.com`.
+La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado es `https://mdjlo-8uev.onrender.com`. Dentro de la app, la dirección se puede cambiar sin recompilar desde **Configuración → Servidor de la aplicación** o desde **Mi perfil**, con el botón **Cambiar servidor**.
 
 ## Tecnología
 

@@ -185,6 +185,27 @@ export function renderPerfil(root, ctx) {
           }
         </section>
 
+        ${
+          isNativeAndroidApp()
+            ? `<section class="card section-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Servidor de la aplicación</h2>
+              <p class="card-sub">Dirección del sistema municipal que abre esta app.</p>
+            </div>
+          </div>
+          <div class="detail-list">
+            <div class="detail-row"><span>Dirección actual</span><span>${escapeHtml(
+              window.Android?.getServerUrl?.() || 'No disponible',
+            )}</span></div>
+          </div>
+          <button class="btn btn-soft btn-sm btn-block" type="button" id="prof-server" style="margin-top:12px">
+            ${icon('settings')} Cambiar servidor
+          </button>
+        </section>`
+            : ''
+        }
+
         <section class="card section-card">
           <div class="card-head">
             <div>
@@ -224,6 +245,14 @@ export function renderPerfil(root, ctx) {
         </section>`}
       </div>
     </div>`;
+
+  root.querySelector('#prof-server')?.addEventListener('click', () => {
+    if (typeof window.Android?.openSettings === 'function') {
+      window.Android.openSettings();
+    } else {
+      toast('Esta opción solo está disponible en la aplicación Android.', 'warn');
+    }
+  });
 
   root.querySelector('#prof-install')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;

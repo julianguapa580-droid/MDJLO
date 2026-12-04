@@ -1,7 +1,7 @@
 /* AsisteMuni · service worker
    Estrategia: shell de la aplicación en caché, datos siempre desde la red. */
 
-const VERSION = 'asiste-muni-v34';
+const VERSION = 'asiste-muni-v35';
 const SHELL_CACHE = `${VERSION}-shell`;
 const STATIC_CACHE = `${VERSION}-static`;
 
