@@ -40,6 +40,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -854,6 +855,22 @@ public class MainActivity extends Activity {
         WebView view, int errorCode, String description, String failingUrl) {
       if (failingUrl != null && failingUrl.equals(view.getUrl())) {
         showErrorPage(description);
+      }
+    }
+
+    @Override
+    public void onReceivedHttpError(
+        WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+      if (request != null
+          && request.isForMainFrame()
+          && errorResponse != null
+          && errorResponse.getStatusCode() >= 400) {
+        showErrorPage(
+            "HTTP "
+                + errorResponse.getStatusCode()
+                + (errorResponse.getReasonPhrase() == null
+                    ? ""
+                    : " " + errorResponse.getReasonPhrase()));
       }
     }
 
