@@ -93,7 +93,7 @@ Para una instalación real, define `DEMO_SEED=0` antes del primer arranque y cam
 | `DB_PATH` | `data/asiste.db` | Ruta del archivo SQLite. |
 | `DATABASE_URL` | — | Cadena de conexión PostgreSQL de Supabase. Obligatoria en producción; guárdala como secreto en Render. |
 | `DB_POOL_MAX` | `5` | Número máximo de conexiones PostgreSQL del servidor. |
-| `DATABASE_SSL` | `verify` | Usa `disable` solo para una conexión local que no use TLS. |
+| `DATABASE_SSL` | `verify` | `verify` valida el certificado; `no-verify` lo omite (útil detrás de un proxy o antivirus local); `disable` desactiva TLS (solo conexiones locales). |
 | `SESSION_SECRET` | guardado en la base de datos | Opcional; si se define, guárdalo como secreto en Render. Si se omite, se crea una clave persistente en `settings` al iniciar. |
 | `APP_TZ` | `America/Lima` | Zona horaria para fechas y marcaciones. |
 | `DEMO_SEED` | activado local; desactivado en producción | Usa `0` para impedir datos de demostración o `1` para cargarlos explícitamente. |
