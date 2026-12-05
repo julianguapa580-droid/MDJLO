@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
   private static final String KEY_SERVER = "server_url";
   private static final String KEY_SAVED_EMAIL = "saved_email";
   private static final String KEY_SAVED_PASS = "saved_pass";
-  private static final String DEFAULT_SERVER = "https://mdjlo-jiz1.onrender.com";
+  private static final String DEFAULT_SERVER = "http://10.42.26.196:3000";
   private static final String APP_USER_AGENT = "AsisteMuniApp/1.0";
   private static final int REQ_LOCATION = 1001;
   private static final int REQ_FILE = 1002;
@@ -174,8 +174,11 @@ public class MainActivity extends Activity {
     if (value == null || value.trim().isEmpty()) value = DEFAULT_SERVER;
     value = value.trim();
     while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
-    if (value.equalsIgnoreCase("https://mdjlo-8uev.onrender.com")
-        || value.equalsIgnoreCase("https://mdjlo.onrender.com")) {
+    String lower = value.toLowerCase();
+    if (lower.equals("https://mdjlo-8uev.onrender.com")
+        || lower.equals("https://mdjlo.onrender.com")
+        || lower.equals("https://mdjlo-jiz1.onrender.com")
+        || lower.equals("https://winter-fotos-argument-reception.trycloudflare.com")) {
       value = DEFAULT_SERVER;
       prefs.edit().putString(KEY_SERVER, value).apply();
     }

@@ -43,7 +43,7 @@ La demostración usa la **Municipalidad Distrital de Jose Leonardo Ortiz**. El a
 
 La aplicación es una **PWA**: se puede instalar desde Chrome en Android, Safari en iPhone o Chrome/Edge en escritorio. El service worker guarda la interfaz para abrirla sin conexión; las consultas, marcaciones y cambios requieren conexión con el servidor.
 
-La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado es `https://mdjlo-8uev.onrender.com`. Dentro de la app, la dirección se puede cambiar sin recompilar desde **Configuración → Servidor de la aplicación** o desde **Mi perfil**, con el botón **Cambiar servidor**.
+La APK Android es una envoltura WebView que abre la aplicación publicada en el servidor; no ejecuta su propio backend ni base de datos. El servidor predeterminado de la APK 1.0.6 es `http://10.42.26.196:3000`, la dirección de esta PC en la red Wi-Fi, para que el celular se conecte al servidor local cuando se ejecuta `npm start`. Dentro de la app, la dirección se puede cambiar sin recompilar desde **Configuración → Servidor de la aplicación** o desde **Mi perfil**, con el botón **Cambiar servidor**.
 
 ## Tecnología
 
@@ -70,7 +70,19 @@ Abre <http://localhost:3000/> para el sitio público o <http://localhost:3000/ap
 npm run dev
 ```
 
-En desarrollo local, la base se crea en `data/asiste.db`. En producción, define `DATABASE_URL` con la cadena de conexión PostgreSQL del proyecto Supabase; el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `https://mdjlo-8uev.onrender.com`, así que comparte el mismo backend y la misma base de datos que la web.
+En desarrollo local, la base se crea en `data/asiste.db`. En producción, define `DATABASE_URL` con la cadena de conexión PostgreSQL del proyecto Supabase; el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `http://10.42.26.196:3000`, así que comparte el mismo backend y la misma base de datos que la web local.
+
+### APK conectada al servidor local
+
+Para que el celular use el servidor que se ejecuta con `npm start`:
+
+1. Ejecuta `npm start` en la PC y confirma que abre <http://localhost:3000/>.
+2. Conecta el celular a la **misma red Wi-Fi** que la PC.
+3. En la PC, averigua la IP local con `ipconfig` (por ejemplo `10.42.26.196`).
+4. En la APK, usa **Configurar servidor** o **Cambiar servidor** y escribe `http://IP-DE-LA-PC:3000` (no uses `localhost`: en el celular apunta al propio teléfono).
+5. Si no conecta, permite Node.js en el Firewall de Windows para redes privadas.
+
+La IP puede cambiar si el router la reasigna; en ese caso actualiza la dirección desde la app o asigna una IP fija a la PC.
 
 ### Datos de demostración
 
@@ -170,3 +182,14 @@ El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal. Su
 ```
 
 Hecho para municipalidades que quieren organizar las prácticas y la asistencia en un solo sistema.
+
+## Historial de versiones
+
+| Versión | Cambios |
+|---|---|
+| **1.0.6** | La APK apunta al servidor local `http://10.42.26.196:3000`; migra automáticamente las direcciones anteriores (Render y túnel); README actualizado con los pasos para conectar el celular por Wi-Fi. |
+| **1.0.5** | La app muestra **Configurar servidor** también cuando el servidor responde errores HTTP (404, 500); migración de la URL guardada al nuevo servidor. |
+| **1.0.4** | Recompilación de la APK con el botón **Cambiar servidor** incluido. |
+| **1.0.3** | APK apuntando a `https://mdjlo-8uev.onrender.com`; botón **Cambiar servidor** en Configuración y Mi perfil. |
+
+> Cada cambio o eliminación del proyecto debe reflejarse en este README, incluida una entrada en este historial.
