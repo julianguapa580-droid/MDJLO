@@ -3,8 +3,8 @@
   <string name="app_name">AsisteMuni Practicantes</string>
   <string name="server_title">Servidor de AsisteMuni</string>
   <string name="server_message">Escribe la dirección del sistema municipal. El celular debe estar conectado a la misma red Wi-Fi que el servidor.</string>
-  <string name="server_hint">https://mdjlo-8uev.onrender.com</string>
+  <string name="server_hint">https://mdjlo-jiz1.onrender.com</string>
   <string name="server_save">Guardar y abrir</string>
   <string name="server_cancel">Cancelar</string>
-  <string name="server_invalid">Escribe una dirección HTTPS válida, por ejemplo https://mdjlo-8uev.onrender.com</string>
+  <string name="server_invalid">Escribe una dirección HTTPS válida, por ejemplo https://mdjlo-jiz1.onrender.com</string>
 </resources>

@@ -2,7 +2,7 @@
 
 Sitio público y aplicación web instalable para gestionar la asistencia de practicantes de una municipalidad. En producción, web y aplicación Android guardan las cuentas y asistencias en PostgreSQL de Supabase mediante el servidor Node.js. En desarrollo local puede usarse SQLite.
 
-La demostración usa la **Municipalidad Distrital de Santa Rosa**. El administrador puede cambiar los datos institucionales, el logo, el fondo, las áreas y los horarios desde **Configuración**.
+La demostración usa la **Municipalidad Distrital de Jose Leonardo Ortiz**. El administrador puede cambiar los datos institucionales, el logo, el fondo, las áreas y los horarios desde **Configuración**.
 
 ## Funciones
 
