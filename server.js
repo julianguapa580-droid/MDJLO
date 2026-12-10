@@ -2,7 +2,7 @@ import http from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initDb } from './lib/db.js';
+import { initDb, DB_BACKEND } from './lib/db.js';
 import { initAuth } from './lib/auth.js';
 import { seedDatabase } from './lib/seed.js';
 import { handleApi } from './lib/api.js';
@@ -193,6 +193,7 @@ server.listen(PORT, HOST, () => {
   console.log('  -------------------------------------------------');
   console.log(`  Sitio público:  http://localhost:${PORT}/`);
   console.log(`  Aplicación:     http://localhost:${PORT}/app.html`);
+  console.log(`  Base de datos:  ${DB_BACKEND}`);
   console.log('');
   console.log('  Accesos de demostración');
   console.log('  Administración: julianguapa717@gmail.com / 12345678');
