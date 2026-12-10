@@ -12,7 +12,7 @@ La demostración usa la **Municipalidad Distrital de Jose Leonardo Ortiz**. El a
 | --- | --- |
 | **Administrador** | Gestiona otros administradores, supervisores y practicantes; administra áreas, horarios y configuración; revisa asistencia y justificaciones; descarga reportes Excel y emite constancias. |
 | **Supervisor** | Registra, edita y elimina practicantes; consulta y corrige asistencia y revisa justificaciones. Su alcance depende del área asignada; sin área asignada puede ver todas. |
-| **Practicante** | Marca entrada y salida, consulta horarios, asistencia y horas, envía justificaciones y descarga su constancia. |
+| **Practicante** | Marca entrada y salida, consulta horarios, asistencia y horas, envía justificaciones. |
 
 ### Asistencia y reportes
 
