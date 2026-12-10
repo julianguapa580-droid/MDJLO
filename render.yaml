@@ -15,7 +15,7 @@ services:
         value: America/Lima
       - key: DATABASE_URL
         sync: false
-      - key: DATABASE_SSL
-        value: no-verify
+      - key: MYSQL_SSL
+        sync: false
       - key: SESSION_SECRET
         generateValue: true

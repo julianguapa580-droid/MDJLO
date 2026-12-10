@@ -1,6 +1,6 @@
 # AsisteMuni
 
-Sitio público y aplicación web instalable para gestionar la asistencia de practicantes de una municipalidad. En producción, web y aplicación Android guardan las cuentas y asistencias en **MySQL / MariaDB** (también se admite PostgreSQL de Supabase) mediante el servidor Node.js. En desarrollo local puede usarse SQLite.
+Sitio público y aplicación web instalable para gestionar la asistencia de practicantes de una municipalidad. En producción, web y aplicación Android guardan las cuentas y asistencias en **MySQL / MariaDB** mediante el servidor Node.js. En desarrollo local puede usarse SQLite.
 
 La demostración usa la **Municipalidad Distrital de Jose Leonardo Ortiz**. El administrador puede cambiar los datos institucionales, el logo, el fondo, las áreas y los horarios desde **Configuración**.
 
@@ -48,8 +48,8 @@ La APK Android es una envoltura WebView que abre la aplicación publicada en el 
 ## Tecnología
 
 - Node.js **22.13 o superior** (recomendado Node 24).
-- `node:http` para el servidor y **MySQL / MariaDB** para los datos de producción (también compatible con PostgreSQL en Supabase).
-- SQLite local (`node:sqlite`) cuando no se configura una base MySQL/PostgreSQL y `NODE_ENV` no es `production`.
+- `node:http` para el servidor y **MySQL / MariaDB** para los datos de producción.
+- SQLite local (`node:sqlite`) cuando no se configura una base MySQL y `NODE_ENV` no es `production`.
 - `@simplewebauthn/server` para verificar las respuestas WebAuthn en el servidor.
 - Frontend en HTML, CSS y JavaScript puro, con rutas por hash y sin proceso de compilación.
 - Contraseñas con `scrypt`; sesiones en cookies `HttpOnly`, firmadas con HMAC.
@@ -70,7 +70,7 @@ Abre <http://localhost:3000/> para el sitio público o <http://localhost:3000/ap
 npm run dev
 ```
 
-En desarrollo local, si no configuras base de datos, se crea `data/asiste.db`. Para usar **MySQL / MariaDB**, define `DATABASE_URL` con una cadena `mysql://usuario:clave@servidor:3306/asistemuni` (o `mariadb://...`); el servidor crea las tablas que falten al iniciar. También se admite PostgreSQL con `DATABASE_URL=postgresql://...`. La APK Android carga `/app.html` desde `http://10.42.26.196:3000`, así que comparte el mismo backend y la misma base de datos que la web local.
+En desarrollo local, si no configuras base de datos, se crea `data/asiste.db`. Para usar **MySQL / MariaDB**, define `DATABASE_URL` con una cadena `mysql://usuario:clave@servidor:3306/asistemuni` (o `mariadb://...`); el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `http://10.42.26.196:3000`, así que comparte el mismo backend y la misma base de datos que la web local.
 
 ### Usar MySQL / MariaDB
 
@@ -134,7 +134,7 @@ Para una instalación real, define `DEMO_SEED=0` antes del primer arranque y cam
 | `PORT` | `3000` | Puerto HTTP del servidor. |
 | `HOST` | `0.0.0.0` | Interfaz de escucha. Para acceso solo local, usa `127.0.0.1`. |
 | `DB_PATH` | `data/asiste.db` | Ruta del archivo SQLite. |
-| `DATABASE_URL` | — | Cadena de conexión de la base de datos. Usa `mysql://...` o `mariadb://...` para MySQL/MariaDB, o `postgresql://...` para PostgreSQL/Supabase. |
+| `DATABASE_URL` | — | Cadena de conexión de MySQL/MariaDB. Usa `mysql://...` o `mariadb://...`. |
 | `MYSQL_URL` | — | Alternativa a `DATABASE_URL` para MySQL/MariaDB. |
 | `DB_CLIENT` | detectado por la URL | Usa `mysql` para forzar MySQL/MariaDB al configurar con variables separadas. |
 | `MYSQL_HOST` | `127.0.0.1` | Servidor MySQL/MariaDB cuando no se usa una URL de conexión. |
@@ -143,8 +143,8 @@ Para una instalación real, define `DEMO_SEED=0` antes del primer arranque y cam
 | `MYSQL_PASSWORD` | vacío | Contraseña MySQL/MariaDB. |
 | `MYSQL_DATABASE` | `asistemuni` | Nombre de la base MySQL/MariaDB. |
 | `MYSQL_SSL` | desactivado | `verify` valida el certificado; `no-verify` lo omite; `disable` desactiva TLS. |
-| `DB_POOL_MAX` | `5` PostgreSQL / `10` MySQL | Número máximo de conexiones de la base. |
-| `DATABASE_SSL` | `verify` | Opción TLS para PostgreSQL; en MySQL se puede usar `MYSQL_SSL`. |
+| `DB_POOL_MAX` | `10` | Número máximo de conexiones MySQL/MariaDB. |
+| `MYSQL_SSL` | desactivado | `verify` valida el certificado; `no-verify` lo omite; `disable` desactiva TLS. |
 | `SESSION_SECRET` | guardado en la base de datos | Opcional; si se define, guárdalo como secreto en Render. Si se omite, se crea una clave persistente en `settings` al iniciar. |
 | `APP_TZ` | `America/Lima` | Zona horaria para fechas y marcaciones. |
 | `DEMO_SEED` | activado local; desactivado en producción | Usa `0` para impedir datos de demostración o `1` para cargarlos explícitamente. |
@@ -177,9 +177,9 @@ $env:DATABASE_URL="mysql://asiste:una-clave-segura@127.0.0.1:3306/asistemuni"
 node tools/migrate-sqlite-to-mysql.js
 ```
 
-El migrador conserva los IDs y relaciones. Se detiene si encuentra registros en las tablas de destino para evitar mezclar datos; con `MIGRATE_FORCE=1` inserta solo los registros que falten. También puedes usar `node tools/migrate-sqlite-to-supabase.js` si tu destino es PostgreSQL. No agregues `DATABASE_URL`, archivos `.db` ni respaldos al repositorio.
+El migrador conserva los IDs y relaciones. Se detiene si encuentra registros en las tablas de destino para evitar mezclar datos; con `MIGRATE_FORCE=1` inserta solo los registros que falten. No agregues `DATABASE_URL`, archivos `.db` ni respaldos al repositorio.
 
-En el servicio Render configura `DATABASE_URL` (cadena MySQL/MariaDB o PostgreSQL según el proveedor de base de datos) y `NODE_ENV=production` desde el panel de variables de entorno. La cadena debe ser de conexión a la base, no el URL HTTP del proyecto.
+En el servicio Render configura `DATABASE_URL` con la cadena de conexión MySQL/MariaDB y `NODE_ENV=production` desde el panel de variables de entorno. La cadena debe ser de conexión a la base, no el URL HTTP del proyecto.
 
 ## Seguridad para producción
 
@@ -226,8 +226,7 @@ El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal. Su
 ├── tests/smoke.test.js
 └── tools/
     ├── make-icons.ps1
-    ├── migrate-sqlite-to-mysql.js
-    └── migrate-sqlite-to-supabase.js
+    └── migrate-sqlite-to-mysql.js
 ```
 
 Hecho para municipalidades que quieren organizar las prácticas y la asistencia en un solo sistema.
@@ -236,6 +235,7 @@ Hecho para municipalidades que quieren organizar las prácticas y la asistencia 
 
 | Versión | Cambios |
 |---|---|
+| **1.0.8** | Se eliminó por completo el soporte de **PostgreSQL/Supabase** (dependencia `pg`, configuración y migrador). **MySQL / MariaDB** queda como única base de datos de producción; SQLite se mantiene solo para desarrollo local. |
 | **1.0.7** | Soporte de **MySQL / MariaDB** (`mysql://`, `mariadb://`, `DB_CLIENT=mysql` o variables `MYSQL_*`), creación automática de tablas e índices, migrador `tools/migrate-sqlite-to-mysql.js` y documentación de respaldos con `mysqldump`. Los datos nuevos y recientes se almacenan en la base configurada. |
 | **1.0.6** | La APK apunta al servidor local `http://10.42.26.196:3000`; migra automáticamente las direcciones anteriores (Render y túnel); README actualizado con los pasos para conectar el celular por Wi-Fi. |
 | **1.0.5** | La app muestra **Configurar servidor** también cuando el servidor responde errores HTTP (404, 500); migración de la URL guardada al nuevo servidor. |
