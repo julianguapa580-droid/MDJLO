@@ -724,18 +724,6 @@ body.app-body {
   height: 17px;
 }
 
-@media (max-width: 900px) {
-  .theme-toggle-label {
-    display: none;
-  }
-
-  .theme-toggle {
-    width: 38px;
-    min-width: 38px;
-    padding: 0;
-  }
-}
-
 :root[data-theme='dark'] body.app-body {
   background-image: linear-gradient(rgba(12, 18, 16, 0.48), rgba(12, 18, 16, 0.48)), var(--muni-background, none);
 }

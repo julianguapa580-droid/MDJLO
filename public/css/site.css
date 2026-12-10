@@ -96,18 +96,6 @@ body.site {
   border-color: var(--line);
 }
 
-@media (max-width: 900px) {
-  .theme-toggle-label {
-    display: none;
-  }
-
-  .theme-toggle {
-    width: 40px;
-    min-width: 40px;
-    padding: 0;
-  }
-}
-
 .site-header.scrolled {
   border-bottom-color: var(--line);
   box-shadow: 0 8px 24px -20px rgba(12, 35, 32, 0.4);
