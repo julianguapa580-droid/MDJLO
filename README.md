@@ -75,6 +75,8 @@ En esta instalación la aplicación usa únicamente **SQLite** (`data/asiste.db`
 
 Al iniciar el servidor (`npm start`), se abre `data/asiste.db` (o la ruta indicada en `DB_PATH`) y se crean automáticamente todas las tablas (`areas`, `schedules`, `education_catalog`, `users`, `attendance`, `justifications`, `settings`, `webauthn_credentials`), los índices y los valores iniciales que falten. No requiere instalar ni configurar motores de bases de datos externos.
 
+Las cuentas nuevas y los cambios se guardan automáticamente en esa base de datos. El sitio web y la APK comparten los datos cuando se conectan al mismo servidor; ejecuta el servidor desde la misma carpeta y conserva `data/asiste.db` para mantenerlos entre reinicios. Las cuentas de demostración solo se crean en una base realmente nueva y no reaparecen al eliminar usuarios.
+
 ### APK conectada al servidor local
 
 Para que el celular use el servidor que se ejecuta con `npm start`:

@@ -42,8 +42,10 @@ function createClient(baseUrl) {
   return { request, get cookie() { return cookie; } };
 }
 
-async function startServer() {
-  const tempDir = mkdtempSync(join(tmpdir(), 'asiste-muni-test-'));
+async function startServer({
+  tempDir = mkdtempSync(join(tmpdir(), 'asiste-muni-test-')),
+  cleanupTempDir = true,
+} = {}) {
   const port = 4500 + Math.floor(Math.random() * 400);
   const dbPath = join(tempDir, 'test.db');
   const child = spawn(process.execPath, ['server.js'], {
@@ -79,13 +81,13 @@ async function startServer() {
             baseUrl,
             child,
             stderr: () => stderr,
-            async stop() {
+            async stop({ cleanup = cleanupTempDir } = {}) {
               child.kill('SIGTERM');
               await Promise.race([
                 new Promise((resolvePromise) => child.once('exit', resolvePromise)),
                 sleep(2500).then(() => child.kill('SIGKILL')),
               ]);
-              rmSync(tempDir, { recursive: true, force: true });
+              if (cleanup) rmSync(tempDir, { recursive: true, force: true });
             },
           };
         }
@@ -97,7 +99,7 @@ async function startServer() {
     await sleep(125);
   }
   child.kill('SIGKILL');
-  rmSync(tempDir, { recursive: true, force: true });
+  if (cleanupTempDir) rmSync(tempDir, { recursive: true, force: true });
   throw new Error(`El servidor no inició: ${lastError?.message}\n${stderr}`);
 }
 
@@ -106,6 +108,104 @@ function hhmmPlusMinutes(value, minutes) {
   const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
+
+test('las cuentas nuevas y eliminadas se conservan al reiniciar', async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), 'asiste-muni-persistence-'));
+  let server = null;
+  const stamp = Date.now().toString().slice(-6);
+  const practitionerEmail = `persistente.${stamp}@santarosa.gob.pe`;
+  const deletedEmail = `eliminado.${stamp}@santarosa.gob.pe`;
+  const supervisorEmail = `supervisor.persistente.${stamp}@santarosa.gob.pe`;
+  const adminEmail = `admin.persistente.${stamp}@santarosa.gob.pe`;
+  const password = 'Persistente123!';
+
+  try {
+    server = await startServer({ tempDir, cleanupTempDir: false });
+    const admin = createClient(server.baseUrl);
+    const login = await admin.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'julianguapa717@gmail.com', password: '12345678' },
+    });
+    assert.equal(login.status, 200);
+
+    const config = await admin.request('/api/config');
+    const areaId = config.data.areas[0].id;
+    const scheduleId = config.data.horarios[0].id;
+    const today = (await fetch(`${server.baseUrl}/api/health`).then((response) => response.json())).time.date;
+
+    async function createPractitioner(email, dni) {
+      return admin.request('/api/practicantes', {
+        method: 'POST',
+        body: {
+          nombres: 'Prueba',
+          apellidos: `Persistencia ${stamp}`,
+          dni,
+          email,
+          password,
+          area_id: areaId,
+          schedule_id: scheduleId,
+          fecha_inicio: today,
+        },
+      });
+    }
+
+    const practitioner = await createPractitioner(practitionerEmail, `81${stamp}01`.slice(0, 8));
+    assert.equal(practitioner.status, 200);
+    const removed = await createPractitioner(deletedEmail, `82${stamp}01`.slice(0, 8));
+    assert.equal(removed.status, 200);
+    const deleted = await admin.request(`/api/practicantes/${removed.data.practicante.id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(deleted.status, 200);
+
+    const supervisor = await admin.request('/api/supervisores', {
+      method: 'POST',
+      body: {
+        nombres: 'Supervisora',
+        apellidos: `Persistencia ${stamp}`,
+        dni: `83${stamp}01`.slice(0, 8),
+        email: supervisorEmail,
+        password,
+      },
+    });
+    assert.equal(supervisor.status, 200);
+
+    const newAdmin = await admin.request('/api/administradores', {
+      method: 'POST',
+      body: {
+        nombres: 'Administradora',
+        apellidos: `Persistencia ${stamp}`,
+        dni: `84${stamp}01`.slice(0, 8),
+        email: adminEmail,
+        password,
+      },
+    });
+    assert.equal(newAdmin.status, 200);
+
+    await server.stop({ cleanup: false });
+    server = null;
+    server = await startServer({ tempDir, cleanupTempDir: false });
+
+    const persistedAdmin = createClient(server.baseUrl);
+    const persistedLogin = await persistedAdmin.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: adminEmail, password },
+    });
+    assert.equal(persistedLogin.status, 200);
+
+    const practitioners = await persistedAdmin.request('/api/practicantes');
+    assert.ok(practitioners.data.rows.some((row) => row.email === practitionerEmail));
+    assert.ok(!practitioners.data.rows.some((row) => row.email === deletedEmail));
+
+    const supervisors = await persistedAdmin.request('/api/supervisores');
+    assert.ok(supervisors.data.rows.some((row) => row.email === supervisorEmail));
+    const administrators = await persistedAdmin.request('/api/administradores');
+    assert.ok(administrators.data.rows.some((row) => row.email === adminEmail));
+  } finally {
+    if (server) await server.stop({ cleanup: false });
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
 
 test('AsisteMuni · flujo integral de sitio, app y administración', async (t) => {
   const server = await startServer();
