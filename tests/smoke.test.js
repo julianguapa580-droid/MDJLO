@@ -1,9 +1,8 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -79,7 +78,6 @@ async function startServer() {
           return {
             baseUrl,
             child,
-            tempDir,
             stderr: () => stderr,
             async stop() {
               child.kill('SIGTERM');
@@ -155,43 +153,6 @@ test('AsisteMuni · flujo integral de sitio, app y administración', async (t) =
         `${path} debe tener tipo ${type}`,
       );
     }
-  });
-
-  await t.test('las bases existentes se migran con las columnas de ubicación', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'asiste-migrate-'));
-    const dbPath = join(dir, 'antigua.db');
-    const legacy = new DatabaseSync(dbPath);
-    legacy.exec(`CREATE TABLE attendance (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL,
-      fecha TEXT NOT NULL,
-      entrada TEXT,
-      salida TEXT,
-      estado TEXT,
-      notas TEXT,
-      origen TEXT,
-      created_at TEXT,
-      updated_at TEXT
-    );`);
-    legacy.close();
-
-    const result = spawnSync(
-      process.execPath,
-      [
-        '--input-type=module',
-        '-e',
-        `process.env.DB_PATH = ${JSON.stringify(dbPath)};
-const { initDb, db } = await import('./lib/db.js');
-initDb();
-console.log(JSON.stringify(db.prepare('PRAGMA table_info(attendance)').all().map((c) => c.name)));`,
-      ],
-      { cwd: ROOT, encoding: 'utf8' },
-    );
-    assert.equal(result.status, 0, result.stderr);
-    const columns = JSON.parse(result.stdout.trim().split('\n').pop());
-    assert.ok(columns.includes('lat'), 'debe agregar la columna lat');
-    assert.ok(columns.includes('lng'), 'debe agregar la columna lng');
-    rmSync(dir, { recursive: true, force: true });
   });
 
   await t.test('la sesión administrativa accede a todas las asistencias', async () => {

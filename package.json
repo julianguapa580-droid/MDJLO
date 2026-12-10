@@ -13,8 +13,6 @@
     "node": ">=22.13"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^13.3.3",
-    "mysql2": "^3.14.3",
-    "pg": "^8.23.1"
+    "@simplewebauthn/server": "^13.3.3"
   }
 }

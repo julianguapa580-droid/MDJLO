@@ -13,9 +13,5 @@ services:
         value: "1"
       - key: APP_TZ
         value: America/Lima
-      - key: DATABASE_URL
-        sync: false
-      - key: MYSQL_SSL
-        sync: false
       - key: SESSION_SECRET
         generateValue: true

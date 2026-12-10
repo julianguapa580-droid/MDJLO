@@ -1,6 +1,6 @@
 # AsisteMuni
 
-Sitio público y aplicación web instalable para gestionar la asistencia de practicantes de una municipalidad. En producción, web y aplicación Android guardan las cuentas y asistencias en **MySQL / MariaDB** mediante el servidor Node.js. En desarrollo local puede usarse SQLite.
+Sitio público y aplicación web instalable para gestionar la asistencia de practicantes de una municipalidad. Tanto el sitio web como la aplicación Android guardan las cuentas y asistencias en **SQLite** (`data/asiste.db`) mediante el servidor Node.js.
 
 La demostración usa la **Municipalidad Distrital de Jose Leonardo Ortiz**. El administrador puede cambiar los datos institucionales, el logo, el fondo, las áreas y los horarios desde **Configuración**.
 
@@ -48,8 +48,7 @@ La APK Android es una envoltura WebView que abre la aplicación publicada en el 
 ## Tecnología
 
 - Node.js **22.13 o superior** (recomendado Node 24).
-- `node:http` para el servidor y **MySQL / MariaDB** para los datos de producción.
-- SQLite local (`node:sqlite`) cuando no se configura una base MySQL y `NODE_ENV` no es `production`.
+- `node:http` para el servidor y `node:sqlite` (**SQLite**) para los datos.
 - `@simplewebauthn/server` para verificar las respuestas WebAuthn en el servidor.
 - Frontend en HTML, CSS y JavaScript puro, con rutas por hash y sin proceso de compilación.
 - Contraseñas con `scrypt`; sesiones en cookies `HttpOnly`, firmadas con HMAC.
@@ -70,38 +69,11 @@ Abre <http://localhost:3000/> para el sitio público o <http://localhost:3000/ap
 npm run dev
 ```
 
-En desarrollo local, si no configuras base de datos, se crea `data/asiste.db`. Para usar **MySQL / MariaDB**, define `DATABASE_URL` con una cadena `mysql://usuario:clave@servidor:3306/asistemuni` (o `mariadb://...`); el servidor crea las tablas que falten al iniciar. La APK Android carga `/app.html` desde `http://10.42.26.196:3000`, así que comparte el mismo backend y la misma base de datos que la web local.
+En esta instalación la aplicación usa únicamente **SQLite** (`data/asiste.db`). El servidor crea las tablas que falten al iniciar automáticamente. La APK Android carga `/app.html` desde `http://10.42.26.196:3000`, así que comparte el mismo backend y la misma base de datos que la web local.
 
-### Usar MySQL / MariaDB
+### Base de datos SQLite
 
-1. Crea la base de datos y un usuario dedicado:
-
-   ```sql
-   CREATE DATABASE asistemuni CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'asiste'@'%' IDENTIFIED BY 'una-clave-segura';
-   GRANT ALL PRIVILEGES ON asistemuni.* TO 'asiste'@'%';
-   FLUSH PRIVILEGES;
-   ```
-
-2. Configura la conexión (PowerShell):
-
-   ```powershell
-   $env:DATABASE_URL="mysql://asiste:una-clave-segura@127.0.0.1:3306/asistemuni"
-   npm start
-   ```
-
-   También puedes usar variables separadas: `DB_CLIENT=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` y `MYSQL_DATABASE`.
-
-3. Al iniciar se crean automáticamente todas las tablas (`areas`, `schedules`, `education_catalog`, `users`, `attendance`, `justifications`, `settings`, `webauthn_credentials`), los índices y los valores iniciales. Los datos nuevos y recientes (marcaciones, justificaciones, cuentas, configuración y credenciales biométricas) se guardan en MySQL/MariaDB.
-
-Para copiar los datos que ya existen en la base local SQLite a MySQL/MariaDB, detén el servidor y ejecuta:
-
-```powershell
-$env:DATABASE_URL="mysql://asiste:una-clave-segura@127.0.0.1:3306/asistemuni"
-node tools/migrate-sqlite-to-mysql.js
-```
-
-El migrador conserva IDs y relaciones. Se detiene si las tablas de destino ya tienen datos para evitar mezclarlos; usa `MIGRATE_FORCE=1` para insertar solo los registros que falten.
+Al iniciar el servidor (`npm start`), se abre `data/asiste.db` (o la ruta indicada en `DB_PATH`) y se crean automáticamente todas las tablas (`areas`, `schedules`, `education_catalog`, `users`, `attendance`, `justifications`, `settings`, `webauthn_credentials`), los índices y los valores iniciales que falten. No requiere instalar ni configurar motores de bases de datos externos.
 
 ### APK conectada al servidor local
 
@@ -133,18 +105,7 @@ Para una instalación real, define `DEMO_SEED=0` antes del primer arranque y cam
 | --- | --- | --- |
 | `PORT` | `3000` | Puerto HTTP del servidor. |
 | `HOST` | `0.0.0.0` | Interfaz de escucha. Para acceso solo local, usa `127.0.0.1`. |
-| `DB_PATH` | `data/asiste.db` | Ruta del archivo SQLite. |
-| `DATABASE_URL` | — | Cadena de conexión de MySQL/MariaDB. Usa `mysql://...` o `mariadb://...`. |
-| `MYSQL_URL` | — | Alternativa a `DATABASE_URL` para MySQL/MariaDB. |
-| `DB_CLIENT` | detectado por la URL | Usa `mysql` para forzar MySQL/MariaDB al configurar con variables separadas. |
-| `MYSQL_HOST` | `127.0.0.1` | Servidor MySQL/MariaDB cuando no se usa una URL de conexión. |
-| `MYSQL_PORT` | `3306` | Puerto MySQL/MariaDB. |
-| `MYSQL_USER` | `root` | Usuario MySQL/MariaDB. |
-| `MYSQL_PASSWORD` | vacío | Contraseña MySQL/MariaDB. |
-| `MYSQL_DATABASE` | `asistemuni` | Nombre de la base MySQL/MariaDB. |
-| `MYSQL_SSL` | desactivado | `verify` valida el certificado; `no-verify` lo omite; `disable` desactiva TLS. |
-| `DB_POOL_MAX` | `10` | Número máximo de conexiones MySQL/MariaDB. |
-| `MYSQL_SSL` | desactivado | `verify` valida el certificado; `no-verify` lo omite; `disable` desactiva TLS. |
+| `DB_PATH` | `data/asiste.db` | Ruta al archivo de base de datos SQLite. |
 | `SESSION_SECRET` | guardado en la base de datos | Opcional; si se define, guárdalo como secreto en Render. Si se omite, se crea una clave persistente en `settings` al iniciar. |
 | `APP_TZ` | `America/Lima` | Zona horaria para fechas y marcaciones. |
 | `DEMO_SEED` | activado local; desactivado en producción | Usa `0` para impedir datos de demostración o `1` para cargarlos explícitamente. |
@@ -162,30 +123,17 @@ npm start
 
 ## Base de datos y respaldos
 
-En producción, MySQL/MariaDB guarda las cuentas, horarios, asistencia, justificaciones, configuración y credenciales públicas de los dispositivos biométricos. El navegador no conecta directamente a la base; únicamente accede a través del backend autenticado. Para respaldar MySQL/MariaDB usa `mysqldump`:
+SQLite (`data/asiste.db`) guarda las cuentas, horarios, asistencia, justificaciones, configuración y credenciales públicas de los dispositivos biométricos. El navegador y la app Android no conectan directamente a la base; únicamente acceden a través del backend autenticado. Para respaldar la base, copia el archivo `data/asiste.db` (junto con `-wal` y `-shm` si el servidor está en ejecución, o deteniendo el servidor antes de copiar).
 
-```powershell
-mysqldump -u asiste -p --default-character-set=utf8mb4 asistemuni > respaldo-asistemuni.sql
-```
+No agregues archivos `.db` ni respaldos al repositorio.
 
-Para respaldar una base SQLite local, detén el servidor y copia `data/asiste.db` junto con `asiste.db-wal` y `asiste.db-shm` si existen.
-
-Para copiar los datos de desarrollo local a una base MySQL/MariaDB vacía:
-
-```powershell
-$env:DATABASE_URL="mysql://asiste:una-clave-segura@127.0.0.1:3306/asistemuni"
-node tools/migrate-sqlite-to-mysql.js
-```
-
-El migrador conserva los IDs y relaciones. Se detiene si encuentra registros en las tablas de destino para evitar mezclar datos; con `MIGRATE_FORCE=1` inserta solo los registros que falten. No agregues `DATABASE_URL`, archivos `.db` ni respaldos al repositorio.
-
-En el servicio Render configura `DATABASE_URL` con la cadena de conexión MySQL/MariaDB y `NODE_ENV=production` desde el panel de variables de entorno. La cadena debe ser de conexión a la base, no el URL HTTP del proyecto.
+En el servicio Render configura `NODE_ENV=production` desde el panel de variables de entorno.
 
 ## Seguridad para producción
 
 - Publica el servidor detrás de HTTPS; configura `SECURE_COOKIES=1`.
 - Usa `DEMO_SEED=0` al crear la base real y cambia las contraseñas iniciales.
-- Restringe el acceso al servidor y protege los respaldos de SQLite.
+- Restringe el acceso al servidor y protege los respaldos de `data/asiste.db`.
 - Para activar biometría, usa un dominio HTTPS y pide a cada practicante que registre su dispositivo antes de marcar.
 - Si cambias archivos del frontend o agregas otros al service worker, incrementa `VERSION` en `public/sw.js` para que los navegadores descarguen la nueva interfaz.
 
@@ -197,7 +145,7 @@ La suite de humo se ejecuta con:
 npm test
 ```
 
-El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal. Su comprobación de exportación todavía espera CSV; debe actualizarse para validar el formato `.xlsx` antes de usarla como verificación de la exportación actual.
+El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal usando una base de datos SQLite temporal aislada.
 
 ## Estructura principal
 
@@ -225,8 +173,7 @@ El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal. Su
 │   └── sw.js
 ├── tests/smoke.test.js
 └── tools/
-    ├── make-icons.ps1
-    └── migrate-sqlite-to-mysql.js
+    └── make-icons.ps1
 ```
 
 Hecho para municipalidades que quieren organizar las prácticas y la asistencia en un solo sistema.
@@ -235,6 +182,8 @@ Hecho para municipalidades que quieren organizar las prácticas y la asistencia 
 
 | Versión | Cambios |
 |---|---|
+| **1.0.10** | Se eliminó **PostgreSQL** (dependencia `pg`, configuración y migrador `tools/migrate-sqlite-to-postgres.js`). El sistema funciona únicamente con **SQLite** (`data/asiste.db` mediante `node:sqlite`) tanto para el sitio web como para la aplicación Android. |
+| **1.0.9** | Se eliminaron **MySQL/MariaDB** y **SQLite** del proyecto. La aplicación trabaja únicamente con **PostgreSQL**, con instalación local, creación automática de tablas y migrador `tools/migrate-sqlite-to-postgres.js` para trasladar datos antiguos. |
 | **1.0.8** | Se eliminó por completo el soporte de **PostgreSQL/Supabase** (dependencia `pg`, configuración y migrador). **MySQL / MariaDB** queda como única base de datos de producción; SQLite se mantiene solo para desarrollo local. |
 | **1.0.7** | Soporte de **MySQL / MariaDB** (`mysql://`, `mariadb://`, `DB_CLIENT=mysql` o variables `MYSQL_*`), creación automática de tablas e índices, migrador `tools/migrate-sqlite-to-mysql.js` y documentación de respaldos con `mysqldump`. Los datos nuevos y recientes se almacenan en la base configurada. |
 | **1.0.6** | La APK apunta al servidor local `http://10.42.26.196:3000`; migra automáticamente las direcciones anteriores (Render y túnel); README actualizado con los pasos para conectar el celular por Wi-Fi. |

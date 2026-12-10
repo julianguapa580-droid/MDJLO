@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
   private static final String KEY_SERVER = "server_url";
   private static final String KEY_SAVED_EMAIL = "saved_email";
   private static final String KEY_SAVED_PASS = "saved_pass";
-  private static final String DEFAULT_SERVER = "http://10.42.26.196:3000";
+  private static final String DEFAULT_SERVER = "http://10.42.26.96:3000";
   private static final String APP_USER_AGENT = "AsisteMuniApp/1.0";
   private static final int REQ_LOCATION = 1001;
   private static final int REQ_FILE = 1002;
