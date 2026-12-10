@@ -177,18 +177,3 @@ El archivo `tests/smoke.test.js` contiene verificaciones del flujo principal usa
 ```
 
 Hecho para municipalidades que quieren organizar las prácticas y la asistencia en un solo sistema.
-
-## Historial de versiones
-
-| Versión | Cambios |
-|---|---|
-| **1.0.10** | Se eliminó **PostgreSQL** (dependencia `pg`, configuración y migrador `tools/migrate-sqlite-to-postgres.js`). El sistema funciona únicamente con **SQLite** (`data/asiste.db` mediante `node:sqlite`) tanto para el sitio web como para la aplicación Android. |
-| **1.0.9** | Se eliminaron **MySQL/MariaDB** y **SQLite** del proyecto. La aplicación trabaja únicamente con **PostgreSQL**, con instalación local, creación automática de tablas y migrador `tools/migrate-sqlite-to-postgres.js` para trasladar datos antiguos. |
-| **1.0.8** | Se eliminó por completo el soporte de **PostgreSQL/Supabase** (dependencia `pg`, configuración y migrador). **MySQL / MariaDB** queda como única base de datos de producción; SQLite se mantiene solo para desarrollo local. |
-| **1.0.7** | Soporte de **MySQL / MariaDB** (`mysql://`, `mariadb://`, `DB_CLIENT=mysql` o variables `MYSQL_*`), creación automática de tablas e índices, migrador `tools/migrate-sqlite-to-mysql.js` y documentación de respaldos con `mysqldump`. Los datos nuevos y recientes se almacenan en la base configurada. |
-| **1.0.6** | La APK apunta al servidor local `http://10.42.26.196:3000`; migra automáticamente las direcciones anteriores (Render y túnel); README actualizado con los pasos para conectar el celular por Wi-Fi. |
-| **1.0.5** | La app muestra **Configurar servidor** también cuando el servidor responde errores HTTP (404, 500); migración de la URL guardada al nuevo servidor. |
-| **1.0.4** | Recompilación de la APK con el botón **Cambiar servidor** incluido. |
-| **1.0.3** | APK apuntando a `https://mdjlo-8uev.onrender.com`; botón **Cambiar servidor** en Configuración y Mi perfil. |
-
-> Cada cambio o eliminación del proyecto debe reflejarse en este README, incluida una entrada en este historial.
